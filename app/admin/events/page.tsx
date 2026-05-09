@@ -63,8 +63,8 @@ export default function AdminEventsPage() {
     name: form.name,
     description: form.description,
     quota: Number(form.quota),
-    started_at: new Date(form.started_at).toISOString(),
-    ended_at: new Date(form.ended_at).toISOString(),
+    started_at: form.started_at,
+    ended_at: form.ended_at,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -251,8 +251,8 @@ export default function AdminEventsPage() {
                   <tr key={event.id}>
                     <td className="border p-3">{event.name}</td>
                     <td className="border p-3">{event.quota}</td>
-                    <td className="border p-3">{new Date(event.started_at).toLocaleString()}</td>
-                    <td className="border p-3">{new Date(event.ended_at).toLocaleString()}</td>
+                    <td className="border p-3">{event.started_at.replace("T", " ").slice(0, 16)}</td>
+                    <td className="border p-3">{event.ended_at.replace("T", " ").slice(0, 16)}</td>
                     <td className="border p-3">{event.description}</td>
                     <td className="border p-3">
                       <div className="flex gap-2">

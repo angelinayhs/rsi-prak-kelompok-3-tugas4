@@ -83,10 +83,10 @@ export default function EventsPage() {
               </h2>
               <p className="text-slate-700">Quota: {event.quota}</p>
               <p className="text-slate-700">
-                Mulai: {new Date(event.started_at).toLocaleString()}
+                Mulai: {event.started_at.replace("T", " ").slice(0, 16)}
               </p>
               <p className="text-slate-700">
-                Selesai: {new Date(event.ended_at).toLocaleString()}
+                Selesai: {event.ended_at.replace("T", " ").slice(0, 16)}
               </p>
               <p className="mt-3 text-slate-700">{event.description}</p>
 
