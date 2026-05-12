@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import * as XLSX from "xlsx";
 import { apiRequest } from "../../lib/api";
 
 type EventItem = {
@@ -42,20 +43,11 @@ export default function AdminEventsPage() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const resetForm = () => {
-    setForm({
-      name: "",
-      description: "",
-      quota: "",
-      started_at: "",
-      ended_at: "",
-    });
+    setForm({ name: "", description: "", quota: "", started_at: "", ended_at: "" });
     setEditId(null);
   };
 
@@ -123,10 +115,7 @@ export default function AdminEventsPage() {
     if (!yakin) return;
 
     try {
-      await apiRequest(`/events/${id}`, {
-        method: "DELETE",
-      });
-
+      await apiRequest(`/events/${id}`, { method: "DELETE" });
       setMessage("Event berhasil dihapus");
       fetchEvents();
     } catch (error) {
@@ -137,6 +126,29 @@ export default function AdminEventsPage() {
   const filteredEvents = events.filter((event) =>
     event.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleExportExcel = () => {
+    const exportData = events.map((event) => ({
+      "Nama Event": event.name,
+      Quota: event.quota,
+      Mulai: event.started_at.replace("T", " ").slice(0, 16),
+      Selesai: event.ended_at.replace("T", " ").slice(0, 16),
+      Deskripsi: event.description,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    worksheet["!cols"] = [
+      { wch: 30 },
+      { wch: 8 },
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 50 },
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Events");
+    XLSX.writeFile(workbook, `events_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
 
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-10">
@@ -224,13 +236,35 @@ export default function AdminEventsPage() {
               Tabel Management Events
             </h2>
 
-            <input
-              type="text"
-              placeholder="Search event"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded border px-4 py-2 text-slate-900"
-            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Search event"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="rounded border px-4 py-2 text-slate-900"
+              />
+
+              <button
+                onClick={handleExportExcel}
+                disabled={filteredEvents.length === 0}
+                className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Export Excel
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -251,8 +285,12 @@ export default function AdminEventsPage() {
                   <tr key={event.id}>
                     <td className="border p-3">{event.name}</td>
                     <td className="border p-3">{event.quota}</td>
-                    <td className="border p-3">{event.started_at.replace("T", " ").slice(0, 16)}</td>
-                    <td className="border p-3">{event.ended_at.replace("T", " ").slice(0, 16)}</td>
+                    <td className="border p-3">
+                      {event.started_at.replace("T", " ").slice(0, 16)}
+                    </td>
+                    <td className="border p-3">
+                      {event.ended_at.replace("T", " ").slice(0, 16)}
+                    </td>
                     <td className="border p-3">{event.description}</td>
                     <td className="border p-3">
                       <div className="flex gap-2">
